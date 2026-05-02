@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Team Reveal — Scratch & Schedule</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #f5c842;
+    --gold-light: #ffe98a;
+    --dark: #0d0d0f;
+    --surface: #16161a;
+    --panel: #1e1e24;
+    --border: #2e2e38;
+    --text: #eaeaf0;
+    --muted: #6b6b80;
+    --accent: #ff5e5b;
+    --radius: 16px;
+  }
+
+  html, body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 85%, rgba(255,255,255,0.15) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.18) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  header { text-align: center; margin-bottom: 40px; }
+  header .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 8px;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 12vw, 88px);
+    line-height: 0.9; letter-spacing: 2px; color: var(--text);
+  }
+  header h1 span { color: var(--gold); }
+  header p { margin-top: 14px; font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .add-panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+  }
+  .add-panel h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px;
+    letter-spacing: 1px; color: var(--gold); margin-bottom: 16px;
+  }
+  .input-row { display: flex; gap: 10px; }
+  .input-row input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; font-family: 'DM Sans', sans-serif;
+    font-size: 15px; color: var(--text); outline: none; transition: border-color 0.2s;
+  }
+  .input-row input::placeholder { color: var(--muted); }
+  .input-row input:focus { border-color: var(--gold); }
+
+  .btn {
+    background: var(--gold); color: var(--dark); border: none; border-radius: 10px;
+    padding: 12px 22px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.1s;
+    white-space: nowrap; letter-spacing: 0.5px;
+  }
+  .btn:hover { background: var(--gold-light); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-danger {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); font-size: 13px; padding: 8px 18px; border-radius: 8px;
+  }
+  .btn-danger:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+  .member-list { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; min-height: 32px; }
+  .member-chip {
+    display: flex; align-items: center; gap: 8px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 14px; font-size: 13px; color: var(--text); animation: chipIn 0.2s ease;
+  }
+  @keyframes chipIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  .chip-num { font-family: 'Bebas Neue', sans-serif; font-size: 12px; color: var(--gold); letter-spacing: 1px; }
+  .chip-remove { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 0 0 4px; transition: color 0.15s; }
+  .chip-remove:hover { color: var(--accent); }
+  .member-info { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .member-info b { color: var(--gold); }
+
+  .assign-row { display: flex; justify-content: center; margin: 8px 0 32px; }
+  .btn-assign {
+    background: linear-gradient(135deg, var(--gold) 0%, #ffb347 100%);
+    color: var(--dark); border: none; border-radius: 12px; padding: 16px 40px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 30px rgba(245,200,66,0.3);
+  }
+  .btn-assign:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(245,200,66,0.45); }
+  .btn-assign:active { transform: scale(0.97); }
+  .btn-assign:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── Scratch Cards ── */
+  .cards-section h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 26px;
+    letter-spacing: 1.5px; color: var(--gold); margin-bottom: 6px; text-align: center;
+  }
+  .cards-hint { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+
+  .card-wrap { position: relative; border-radius: 14px; overflow: hidden; animation: cardIn 0.4s ease both; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .card-reveal {
+    display: flex; align-items: center; gap: 14px; padding: 20px 22px;
+    min-height: 100px; border-radius: 14px; background: var(--panel);
+    border: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .card-reveal::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .card-avatar {
+    flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--dark);
+  }
+  .card-info { flex: 1; min-width: 0; }
+  .card-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+  .card-team-label { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; line-height: 1; margin-top: 3px; }
+  .card-canvas { position: absolute; inset: 0; border-radius: 14px; cursor: crosshair; touch-action: none; display: block; }
+  .scratch-done-badge {
+    position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.5);
+    border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--gold);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .card-wrap.revealed .scratch-done-badge { opacity: 1; }
+
+  /* ── Progress Banner ── */
+  .bracket-progress {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 22px;
+    margin-top: 24px; text-align: center;
+  }
+  .bracket-progress p { font-size: 13px; color: var(--muted); }
+  .bracket-progress b { color: var(--gold); }
+  .progress-bar-wrap { background: var(--surface); border-radius: 999px; height: 6px; margin: 10px 0 6px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 999px; background: var(--gold); transition: width 0.4s ease; }
+
+  /* ── Bracket Section ── */
+  .bracket-section { margin-top: 40px; }
+  .bracket-section > .sec-head { text-align: center; margin-bottom: 28px; }
+  .bracket-section > .sec-head h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; color: var(--gold);
+  }
+  .bracket-section > .sec-head p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 12px; text-align: center;
+  }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--gold); line-height: 1; }
+  .stat-lbl { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+  /* Round blocks */
+  .bracket-rounds { display: flex; flex-direction: column; gap: 16px; }
+  .round-block {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; animation: cardIn 0.45s ease both;
+  }
+  .round-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 20px; border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+  }
+  .round-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1.5px; }
+  .round-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .badge-r32   { background: rgba(209,123,255,0.15); color: #d17bff; }
+  .badge-r16   { background: rgba(123,255,136,0.15); color: #7bff88; }
+  .badge-qf    { background: rgba(91,203,255,0.15);  color: #5bcbff; }
+  .badge-sf    { background: rgba(255,179,71,0.18);  color: #ffb347; }
+  .badge-final { background: rgba(245,200,66,0.2);   color: var(--gold); }
+  .badge-rr    { background: rgba(91,255,216,0.15);  color: #5bffd8; font-size:10px; letter-spacing:1px; }
+
+  /* Points table */
+  .pts-table-wrap { padding: 16px 20px 20px; overflow-x: auto; }
+  .pts-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pts-table th {
+    text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pts-table th.col-rank { width: 28px; text-align: center; }
+  .pts-table th.col-team { min-width: 160px; }
+  .pts-table td { padding: 10px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text); vertical-align: middle; }
+  .pts-table td.col-rank { text-align: center; font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--muted); }
+  .pts-table tr:last-child td { border-bottom: none; }
+  .pts-table tr.qualifies td { background: rgba(245,200,66,0.04); }
+  .pts-table tr.qualifies td.col-rank { color: var(--gold); }
+  .pts-note { margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .pts-note strong { color: var(--gold); }
+
+  /* TBD knockout pill */
+  .tbd-pill {
+    display: inline-flex; align-items: center; padding: 6px 14px;
+    border-radius: 999px; border: 1px dashed var(--border);
+    font-size: 12px; color: var(--muted); letter-spacing: 0.5px; font-style: italic;
+  }
+
+  /* Match rows */
+  .match-list { padding: 8px 0; }
+  .match-row {
+    display: flex; align-items: center; padding: 10px 20px; gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.15s;
+  }
+  .match-row:last-child { border-bottom: none; }
+  .match-row:hover { background: rgba(255,255,255,0.025); }
+
+  .match-num { font-family: 'Bebas Neue', sans-serif; font-size: 13px; color: var(--muted); letter-spacing: 1px; min-width: 34px; }
+  .match-teams { flex: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .team-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
+    border-radius: 999px; border: 1px solid transparent; font-size: 13px;
+    transition: transform 0.15s; cursor: default;
+  }
+  .team-pill:hover { transform: scale(1.02); }
+  .t-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .t-num { font-weight: 700; color: var(--text); }
+  .t-names { font-size: 11px; font-weight: 400; color: var(--muted); }
+
+  .bye-pill {
+    display: inline-flex; align-items: center; padding: 6px 12px;
+    border-radius: 999px; border: 1px dashed var(--border);
+    font-size: 12px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  .vs-sep { font-family: 'Bebas Neue', sans-serif; font-size: 13px; color: var(--muted); padding: 0 4px; }
+  .match-fmt { font-size: 11px; color: var(--muted); white-space: nowrap; margin-left: 6px; }
+
+  /* Champion */
+  .champion-card {
+    margin-top: 16px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(245,200,66,0.1) 0%, rgba(255,179,71,0.07) 100%);
+    border: 1px solid rgba(245,200,66,0.28); padding: 28px 24px;
+    text-align: center; animation: cardIn 0.5s ease;
+  }
+  .champion-card .trophy { font-size: 44px; margin-bottom: 10px; }
+  .champion-card h3 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 2px;
+    color: var(--gold); margin-bottom: 6px;
+  }
+  .champion-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .action-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 10px; flex-wrap: wrap; margin-top: 28px;
+  }
+  .btn-dl {
+    background: var(--panel); color: var(--gold);
+    border: 1px solid rgba(245,200,66,0.35); font-size: 13px;
+    padding: 10px 20px; border-radius: 10px;
+  }
+  .btn-dl:hover { background: rgba(245,200,66,0.1); }
+  .btn-dl-json { color: #5bcbff; border-color: rgba(91,203,255,0.35); }
+  .btn-dl-json:hover { background: rgba(91,203,255,0.08); }
+
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+  @media (max-width: 480px) {
+    .input-row { flex-direction: column; }
+    .btn-assign { width: 100%; }
+    .match-fmt { margin-left: 0; width: 100%; padding-left: 42px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="page">
+  <header>
+    <div class="eyebrow">✦ 8-Ball Pool Tournament</div>
+    <h1>SCRATCH <span>&</span> SCHEDULE</h1>
+    <p>Add players · draw teams · scratch cards to reveal · watch the full match schedule appear automatically.</p>
+  </header>
+
+  <div class="add-panel">
+    <h2>✦ Add Players</h2>
+    <div class="input-row">
+      <input type="text" id="nameInput" placeholder="Enter player name…" maxlength="30" autocomplete="off">
+      <button class="btn" onclick="addMember()">Add</button>
+    </div>
+    <div class="member-list" id="memberList"></div>
+    <div class="member-info" id="memberInfo">No players yet. Add at least 4 players (2 teams) to run a tournament.</div>
+  </div>
+
+  <div class="assign-row">
+    <button class="btn-assign" id="assignBtn" disabled onclick="assignTeams()">🎱 Draw Teams</button>
+  </div>
+
+  <div id="cardsSection" style="display:none">
+    <div class="cards-section">
+      <h2>✦ Scratch Your Card</h2>
+      <p class="cards-hint">Each player scratches their own card — the tournament schedule unlocks once everyone reveals!</p>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+
+    <div class="bracket-progress" id="bracketProgress" style="display:none">
+      <p><b id="revealedCount">0</b> / <b id="totalCount">0</b> cards revealed</p>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+      <p style="font-size:11px;margin-top:2px">Keep scratching to unlock the bracket!</p>
+    </div>
+  </div>
+
+  <!-- ── Tournament Bracket ── -->
+  <div class="bracket-section" id="bracketSection" style="display:none">
+    <div class="sec-head">
+      <h2>✦ Tournament Schedule</h2>
+      <p>8-Ball Pool · Single Elimination · Best of 3 Racks (Final: Best of 5)</p>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="bracket-rounds" id="bracketRounds"></div>
+    <div class="champion-card">
+      <div class="trophy">🏆</div>
+      <h3>Champion Awaits</h3>
+      <p>Play through the matches above and crown your<br>8-Ball Pool tournament champion!</p>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-dl" onclick="downloadPDF()">⬇ Save as PDF / Print</button>
+      <button class="btn btn-dl btn-dl-json" onclick="downloadJSON()">⬇ Download JSON</button>
+      <button class="btn btn-danger" onclick="resetAll()">↺ New Tournament</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   STATE
+══════════════════════════════════ */
+let members = [];
+let globalCards = [];   // {name, teamNum, colorIdx, revealed}
+let revealedCount = 0;
+
+const TEAM_COLORS = [
+  { bg:'#ff5e5b', accent:'#ff9998' },
+  { bg:'#5bcbff', accent:'#a8e6ff' },
+  { bg:'#7bff88', accent:'#c2ffc7' },
+  { bg:'#ffb347', accent:'#ffd89b' },
+  { bg:'#d17bff', accent:'#e8b4ff' },
+  { bg:'#ff8bbd', accent:'#ffc2d8' },
+  { bg:'#5bffd8', accent:'#adfff0' },
+  { bg:'#fff07b', accent:'#fffacc' },
+];
+
+/* ══════════════════════════════════
+   MEMBERS
+══════════════════════════════════ */
+function addMember() {
+  const inp = document.getElementById('nameInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  members.push(name);
+  inp.value = '';
+  inp.focus();
+  renderMemberList();
+  updateAssignBtn();
+}
+
+document.getElementById('nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addMember();
+});
+
+function removeMember(i) {
+  members.splice(i, 1);
+  renderMemberList();
+  updateAssignBtn();
+}
+
+function renderMemberList() {
+  document.getElementById('memberList').innerHTML = members.map((m,i) => `
+    <div class="member-chip">
+      <span class="chip-num">#${i+1}</span>
+      <span>${esc(m)}</span>
+      <button class="chip-remove" onclick="removeMember(${i})">×</button>
+    </div>`).join('');
+
+  const n = members.length;
+  const info = document.getElementById('memberInfo');
+  if (n === 0) {
+    info.innerHTML = 'No players yet. Add at least 4 players (2 teams) to run a tournament.';
+  } else if (n < 4) {
+    info.innerHTML = `<b>${n}</b> player${n>1?'s':''} added — need at least <b>4</b> to start.`;
+  } else {
+    const teams = Math.ceil(n / 2);
+    const odd = n % 2 !== 0;
+    info.innerHTML = `<b>${n}</b> players → <b>${teams}</b> teams${odd?' (1 team of 1)':' of 2 each'} · ready to draw!`;
+  }
+}
+
+function updateAssignBtn() {
+  document.getElementById('assignBtn').disabled = members.length < 4;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ══════════════════════════════════
+   TEAM DRAW
+══════════════════════════════════ */
+function assignTeams() {
+  if (members.length < 4) return;
+
+  revealedCount = 0;
+  const shuffled = [...members].sort(() => Math.random() - 0.5);
+  globalCards = shuffled.map((name, idx) => ({
+    name,
+    teamNum: Math.floor(idx / 2) + 1,
+    colorIdx: Math.floor(idx / 2) % TEAM_COLORS.length,
+    revealed: false,
+  }));
+
+  document.getElementById('bracketSection').style.display = 'none';
+  document.getElementById('cardsSection').style.display = 'block';
+
+  const prog = document.getElementById('bracketProgress');
+  prog.style.display = 'block';
+  document.getElementById('totalCount').textContent = globalCards.length;
+  document.getElementById('revealedCount').textContent = '0';
+  document.getElementById('progressFill').style.width = '0%';
+
+  renderCards();
+  document.getElementById('cardsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ══════════════════════════════════
+   SCRATCH CARDS
+══════════════════════════════════ */
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  globalCards.forEach((card, i) => {
+    const col = TEAM_COLORS[card.colorIdx];
+    const initials = card.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const wrap = document.createElement('div');
+    wrap.className = 'card-wrap';
+    wrap.style.animationDelay = `${i*0.06}s`;
+    wrap.innerHTML = `
+      <div class="card-reveal" style="border-color:${col.bg}33">
+        <div class="card-avatar" style="background:${col.bg}">${initials}</div>
+        <div class="card-info">
+          <div class="card-name">${esc(card.name)}</div>
+          <div class="card-team-label" style="color:${col.bg}">TEAM ${card.teamNum}</div>
+        </div>
+      </div>
+      <canvas class="card-canvas"></canvas>
+      <div class="scratch-done-badge">Revealed ✦</div>`;
+    grid.appendChild(wrap);
+    initScratchCard(wrap.querySelector('.card-canvas'), wrap, i);
+  });
+}
+
+function onCardRevealed(idx) {
+  globalCards[idx].revealed = true;
+  revealedCount++;
+  const total = globalCards.length;
+  document.getElementById('revealedCount').textContent = revealedCount;
+  document.getElementById('progressFill').style.width = Math.round(revealedCount/total*100) + '%';
+  launchConfetti();
+  if (revealedCount === total) {
+    setTimeout(() => {
+      document.getElementById('bracketProgress').style.display = 'none';
+      buildBracket();
+    }, 600);
+  }
+}
+
+function initScratchCard(canvas, wrap, cardIdx) {
+  const dpr = window.devicePixelRatio || 1;
+  const ctx = canvas.getContext('2d');
+  let isScratching = false, revealed = false, hasScratched = false;
+
+  // Track last known CSS dimensions so we only truly resize on layout changes,
+  // NOT on mobile URL-bar show/hide (which fires window 'resize' but doesn't
+  // change the card's width/height at all).
+  let lastW = 0, lastH = 0;
+
+  function resize() {
+    if (revealed) return; // fully revealed cards need no canvas at all
+
+    const r = wrap.getBoundingClientRect();
+    const newW = Math.round(r.width);
+    const newH = Math.round(r.height);
+
+    // Ignore sub-pixel / URL-bar-triggered noise — only act on real layout changes
+    if (newW === lastW && newH === lastH) return;
+
+    // --- Save pixel data BEFORE wiping the canvas ---
+    let saved = null;
+    if (hasScratched && canvas.width > 0 && canvas.height > 0) {
+      // Scale saved image to fill new canvas size on restore
+      saved = { data: ctx.getImageData(0, 0, canvas.width, canvas.height), oldW: canvas.width, oldH: canvas.height };
+    }
+
+    lastW = newW;
+    lastH = newH;
+    canvas.width  = newW * dpr;
+    canvas.height = newH * dpr;
+    canvas.style.width  = newW + 'px';
+    canvas.style.height = newH + 'px';
+
+    if (saved) {
+      // Redraw foil surface first, then stamp saved scratch pixels on top
+      drawSurface();
+      // Use an offscreen canvas to rescale the saved ImageData
+      const tmp = document.createElement('canvas');
+      tmp.width  = saved.oldW;
+      tmp.height = saved.oldH;
+      tmp.getContext('2d').putImageData(saved.data, 0, 0);
+      // destination-out: wherever saved pixels were transparent (scratched), erase the fresh surface
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.drawImage(tmp, 0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'source-over';
+    } else {
+      drawSurface();
+    }
+  }
+
+  function drawSurface() {
+    const W = canvas.width, H = canvas.height;
+    const g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#2a2a34'); g.addColorStop(0.4,'#3a3a48');
+    g.addColorStop(0.7,'#222228'); g.addColorStop(1,'#2e2e3c');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    const sh = ctx.createLinearGradient(0,0,W,H);
+    sh.addColorStop(0,'rgba(255,220,100,0.07)');
+    sh.addColorStop(0.5,'rgba(255,255,255,0.12)');
+    sh.addColorStop(1,'rgba(200,180,255,0.06)');
+    ctx.fillStyle = sh; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.scale(dpr,dpr);
+    const pw=W/dpr, ph=H/dpr;
+    ctx.font = `700 11px 'DM Sans',sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('✦  SCRATCH TO REVEAL  ✦', pw/2, ph/2-8);
+    ctx.font = `13px 'DM Sans',sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillText('👆 scratch here', pw/2, ph/2+14);
+    ctx.restore();
+  }
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const s = e.touches ? e.touches[0] : e;
+    return { x:(s.clientX-r.left)*dpr, y:(s.clientY-r.top)*dpr };
+  }
+
+  function scratch(x,y) {
+    hasScratched = true;
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath(); ctx.arc(x,y,28*dpr,0,Math.PI*2); ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  function checkReveal() {
+    if (revealed) return;
+    const d = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    let t=0;
+    for (let i=3;i<d.length;i+=4) if(d[i]<128) t++;
+    if (t/(d.length/4) > 0.55) {
+      revealed=true;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      canvas.style.pointerEvents='none';
+      wrap.classList.add('revealed');
+      onCardRevealed(cardIdx);
+    }
+  }
+
+  canvas.addEventListener('pointerdown', e=>{
+    e.preventDefault(); isScratching=true; canvas.setPointerCapture(e.pointerId);
+    const p=getPos(e); scratch(p.x,p.y);
+  });
+  canvas.addEventListener('pointermove', e=>{
+    e.preventDefault(); if(!isScratching) return; const p=getPos(e); scratch(p.x,p.y);
+  });
+  canvas.addEventListener('pointerup',   e=>{ e.preventDefault(); isScratching=false; checkReveal(); });
+  canvas.addEventListener('pointercancel', ()=>{ isScratching=false; });
+  canvas.addEventListener('touchstart', e=>e.preventDefault(), {passive:false});
+  canvas.addEventListener('touchmove',  e=>e.preventDefault(), {passive:false});
+
+  // Initial size
+  resize();
+
+  // Use ResizeObserver on the card element itself — fires only when the card's
+  // actual layout box changes, NOT when the mobile browser chrome shows/hides.
+  // This completely avoids the URL-bar false-resize problem.
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => resize()).observe(wrap);
+  } else {
+    // Fallback for very old browsers
+    window.addEventListener('resize', resize);
+  }
+}
+
+/* ══════════════════════════════════
+   BRACKET BUILDER  (Round-Robin → Knockout)
+══════════════════════════════════ */
+function buildBracket() {
+  // ── Collect teams ──
+  const teamMap = {};
+  globalCards.forEach(c => {
+    if (!teamMap[c.teamNum]) teamMap[c.teamNum] = { num:c.teamNum, members:[], color:TEAM_COLORS[c.colorIdx], pts:0, w:0, l:0 };
+    teamMap[c.teamNum].members.push(c.name);
+  });
+  const teams = Object.values(teamMap).sort((a,b) => a.num - b.num);
+  const n = teams.length;
+
+  // ── Generate all round-robin pairs (every team vs every other) ──
+  const rrMatches = [];
+  for (let i = 0; i < n; i++)
+    for (let j = i+1; j < n; j++)
+      rrMatches.push({ a: teams[i], b: teams[j] });
+
+  // How many teams advance to knockouts?
+  // ≤3 teams → top 2 go to Final only
+  // 4–5      → top 4 → QF + SF + Final  (but if only 4 exist, QF IS the SF)
+  // 6–7      → top 4 → SF + Final
+  // 8+       → top 8 → QF + SF + Final
+  let advanceCount;
+  if (n <= 3)       advanceCount = 2;
+  else if (n <= 5)  advanceCount = 4;
+  else if (n <= 7)  advanceCount = 4;
+  else              advanceCount = 8;
+  advanceCount = Math.min(advanceCount, n); // can't advance more than exist
+
+  const rrTotal   = rrMatches.length;
+  const koMatches = buildKnockout(advanceCount);  // placeholder objects
+  const totalMatches = rrTotal + koMatches.reduce((s,r)=>s+r.matches.length,0);
+
+  // ── Stats row ──
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${n}</div><div class="stat-lbl">Teams</div></div>
+    <div class="stat-card"><div class="stat-val">${rrTotal}</div><div class="stat-lbl">Group Matches</div></div>
+    <div class="stat-card"><div class="stat-val">${totalMatches}</div><div class="stat-lbl">Total Matches</div></div>`;
+
+  const container = document.getElementById('bracketRounds');
+  container.innerHTML = '';
+  let mc = 1;
+
+  // ── Phase 1 — Round Robin block ──
+  const rrBlock = document.createElement('div');
+  rrBlock.className = 'round-block';
+  rrBlock.innerHTML = `
+    <div class="round-header">
+      <span class="round-title">🔄 Group Stage — Round Robin</span>
+      <span class="round-badge badge-rr">Best of 3 Racks · Win = 2 pts · Loss = 0 pts</span>
+    </div>
+    <div class="match-list">
+      ${rrMatches.map(m => matchRowHTML(m, mc++, false)).join('')}
+    </div>`;
+  container.appendChild(rrBlock);
+
+  // ── Points Table block ──
+  const ptBlock = document.createElement('div');
+  ptBlock.className = 'round-block';
+  ptBlock.style.animationDelay = '0.1s';
+  ptBlock.innerHTML = `
+    <div class="round-header">
+      <span class="round-title">📊 Points Table</span>
+      <span class="round-badge badge-sf">After Group Stage</span>
+    </div>
+    <div class="pts-table-wrap">
+      <table class="pts-table">
+        <thead>
+          <tr>
+            <th class="col-rank">#</th>
+            <th class="col-team">Team</th>
+            <th>P</th><th>W</th><th>L</th><th>Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${teams.map((t,i) => `
+            <tr class="${i < advanceCount ? 'qualifies' : ''}">
+              <td class="col-rank">${i+1}</td>
+              <td class="col-team">
+                <span class="t-dot" style="background:${t.color.bg};display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle"></span>
+                <strong>Team ${t.num}</strong>
+                <span class="t-names">(${t.members.map(esc).join(' & ')})</span>
+              </td>
+              <td>${n-1}</td>
+              <td>—</td><td>—</td>
+              <td><strong>TBD</strong></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      <p class="pts-note">✅ Top <strong>${advanceCount}</strong> teams advance to the knockout stage. Fill in results after each match.</p>
+    </div>`;
+  container.appendChild(ptBlock);
+
+  // ── Phase 2 — Knockout blocks ──
+  koMatches.forEach((round, ri) => {
+    const block = document.createElement('div');
+    block.className = 'round-block';
+    block.style.animationDelay = `${(ri+2)*0.1}s`;
+    const matchRows = round.matches.map(m => knockoutRowHTML(m, mc++, round.isFinal)).join('');
+    block.innerHTML = `
+      <div class="round-header">
+        <span class="round-title">${round.icon} ${round.name}</span>
+        <span class="round-badge ${round.badge}">${round.formatLabel}</span>
+      </div>
+      <div class="match-list">${matchRows}</div>`;
+    container.appendChild(block);
+  });
+
+  document.getElementById('bracketSection').style.display = 'block';
+  setTimeout(() => document.getElementById('bracketSection').scrollIntoView({ behavior:'smooth', block:'start' }), 120);
+}
+
+/* Build knockout round shells based on how many teams advance */
+function buildKnockout(adv) {
+  // adv = 2 → just a Final
+  // adv = 4 → SF + Final
+  // adv = 8 → QF + SF + Final
+  const rounds = [];
+
+  if (adv >= 8) {
+    rounds.push({ name:'Quarter-final', icon:'⚔️', badge:'badge-qf', formatLabel:'Best of 3 Racks', isFinal:false,
+      matches: [
+        { label:'QF1', desc:'1st vs 8th' },
+        { label:'QF2', desc:'2nd vs 7th' },
+        { label:'QF3', desc:'3rd vs 6th' },
+        { label:'QF4', desc:'4th vs 5th' },
+      ]
+    });
+  }
+  if (adv >= 4) {
+    const sfDesc = adv >= 8
+      ? [{ label:'SF1', desc:'Winner QF1 vs Winner QF4' }, { label:'SF2', desc:'Winner QF2 vs Winner QF3' }]
+      : [{ label:'SF1', desc:'1st vs 4th' },               { label:'SF2', desc:'2nd vs 3rd' }];
+    rounds.push({ name:'Semi-final', icon:'🥊', badge:'badge-sf', formatLabel:'Best of 3 Racks', isFinal:false, matches: sfDesc });
+  }
+
+  const finDesc = adv >= 4
+    ? [{ label:'FINAL', desc:'Winner SF1 vs Winner SF2' }]
+    : [{ label:'FINAL', desc:'1st vs 2nd' }];
+  rounds.push({ name:'Final', icon:'🏆', badge:'badge-final', formatLabel:'Best of 5 Racks', isFinal:true, matches: finDesc });
+
+  return rounds;
+}
+
+/* Row for a real round-robin match (both teams known) */
+function matchRowHTML(match, num, isFinal) {
+  const fmt = isFinal ? 'Best of 5' : 'Best of 3';
+  return `
+    <div class="match-row">
+      <span class="match-num">M${num}</span>
+      <div class="match-teams">
+        ${teamPill(match.a)}
+        <span class="vs-sep">VS</span>
+        ${teamPill(match.b)}
+      </div>
+      <span class="match-fmt">${fmt}</span>
+    </div>`;
+}
+
+/* Row for knockout placeholders (winner TBD) */
+function knockoutRowHTML(match, num, isFinal) {
+  const fmt = isFinal ? 'Best of 5' : 'Best of 3';
+  return `
+    <div class="match-row">
+      <span class="match-num">M${num}</span>
+      <div class="match-teams">
+        <span class="tbd-pill">${match.label} · ${match.desc}</span>
+      </div>
+      <span class="match-fmt">${fmt}</span>
+    </div>`;
+}
+
+function teamPill(team) {
+  if (!team) return '';
+  const col = team.color;
+  const names = team.members.map(esc).join(' & ');
+  return `
+    <span class="team-pill" style="background:${col.bg}14;border-color:${col.bg}44">
+      <span class="t-dot" style="background:${col.bg}"></span>
+      <span class="t-num">Team ${team.num}</span>
+      <span class="t-names">(${names})</span>
+    </span>`;
+}
+
+function nextPow2(n) { let p=1; while(p<n) p*=2; return p; }
+
+/* ══════════════════════════════════
+   EXPORT — PDF / JSON
+══════════════════════════════════ */
+function getTournamentData() {
+  // Build team map
+  const teamMap = {};
+  globalCards.forEach(c => {
+    if (!teamMap[c.teamNum]) teamMap[c.teamNum] = { num: c.teamNum, members: [], color: TEAM_COLORS[c.colorIdx].bg };
+    teamMap[c.teamNum].members.push(c.name);
+  });
+  const teams = Object.values(teamMap).sort((a,b) => a.num - b.num);
+  const n = teams.length;
+
+  // Round-robin matches
+  const rrMatches = [];
+  for (let i = 0; i < n; i++)
+    for (let j = i+1; j < n; j++)
+      rrMatches.push({ matchNum: rrMatches.length+1, teamA: `Team ${teams[i].num}`, teamB: `Team ${teams[j].num}`, format: 'Best of 3' });
+
+  // Knockout info
+  let adv = n <= 3 ? 2 : n <= 7 ? 4 : 8;
+  adv = Math.min(adv, n);
+  const ko = buildKnockout(adv);
+
+  return { teams, rrMatches, knockout: ko, generatedAt: new Date().toLocaleString() };
+}
+
+function downloadJSON() {
+  const data = getTournamentData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '8ball-tournament.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadPDF() {
+  const data = getTournamentData();
+  const n = data.teams.length;
+
+  const teamRows = data.teams.map((t, i) => `
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#c8a000">${i+1}</td>
+      <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.color};margin-right:8px;vertical-align:middle"></span><strong>Team ${t.num}</strong></td>
+      <td>${t.members.join(' &amp; ')}</td>
+    </tr>`).join('');
+
+  const rrRows = data.rrMatches.map(m => `
+    <tr>
+      <td style="text-align:center;color:#888">M${m.matchNum}</td>
+      <td><strong>${m.teamA}</strong></td>
+      <td style="text-align:center;color:#888">VS</td>
+      <td><strong>${m.teamB}</strong></td>
+      <td style="text-align:center;color:#888">${m.format}</td>
+      <td style="min-width:80px;border-bottom:1px dashed #ccc"></td>
+    </tr>`).join('');
+
+  const koBlocks = data.knockout.map(r => `
+    <h3 style="margin:20px 0 8px;color:#111;border-left:4px solid #c8a000;padding-left:10px">${r.name} &nbsp;<small style="font-size:12px;color:#888;font-weight:400">${r.formatLabel}</small></h3>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      ${r.matches.map((m,i) => `
+      <tr style="border-bottom:1px solid #eee">
+        <td style="padding:8px 6px;color:#888;width:40px">M—</td>
+        <td style="padding:8px 6px;font-style:italic;color:#555">${m.label} · ${m.desc}</td>
+        <td style="padding:8px 6px;text-align:right;color:#888;font-size:11px">${r.formatLabel}</td>
+        <td style="padding:8px 6px;min-width:90px;border-bottom:1px dashed #ccc">Result: ___</td>
+      </tr>`).join('')}
+    </table>`).join('');
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>8-Ball Pool Tournament</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 30px 24px; color: #111; }
+  h1 { font-size: 28px; color: #111; margin-bottom: 2px; }
+  .sub { color: #888; font-size: 13px; margin-bottom: 24px; }
+  h2 { font-size: 17px; margin: 24px 0 10px; background: #f5f5f5; padding: 8px 12px; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; background: #f0f0f0; padding: 8px 8px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #555; }
+  td { padding: 9px 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
+  .pts-head { background:#fffbe6; font-weight:700; }
+  .footer { margin-top: 40px; font-size: 11px; color: #bbb; text-align: center; border-top: 1px solid #eee; padding-top: 12px; }
+  @media print { body { padding: 10px; } }
+</style>
+</head>
+<body>
+  <h1>🎱 8-Ball Pool Tournament</h1>
+  <div class="sub">Generated: ${data.generatedAt} &nbsp;·&nbsp; ${n} Teams &nbsp;·&nbsp; ${data.rrMatches.length} Group Matches</div>
+
+  <h2>Teams</h2>
+  <table>
+    <thead><tr><th>#</th><th>Team</th><th>Players</th></tr></thead>
+    <tbody>${teamRows}</tbody>
+  </table>
+
+  <h2>Group Stage — Round Robin (Best of 3 Racks)</h2>
+  <p style="font-size:12px;color:#888;margin-bottom:8px">Win = 2 pts &nbsp;|&nbsp; Loss = 0 pts &nbsp;|&nbsp; Fill result after each match</p>
+  <table>
+    <thead><tr><th>#</th><th>Team A</th><th></th><th>Team B</th><th>Format</th><th>Result</th></tr></thead>
+    <tbody>${rrRows}</tbody>
+  </table>
+
+  <h2>Points Table (fill after group stage)</h2>
+  <table>
+    <thead><tr><th>Rank</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr></thead>
+    <tbody>
+      ${data.teams.map((t,i) => `
+      <tr class="${i < Math.min(n<=3?2:n<=7?4:8, n) ? 'pts-head' : ''}">
+        <td style="text-align:center">${i+1}</td>
+        <td>Team ${t.num} (${t.members.join(' & ')})</td>
+        <td>${n-1}</td><td>___</td><td>___</td><td>___</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+
+  <h2>Knockout Stage</h2>
+  ${koBlocks}
+
+  <div class="footer">8-Ball Pool Tournament Scheduler &nbsp;·&nbsp; Scratch &amp; Schedule App</div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  if (!win) { alert('Please allow popups to use Save as PDF.'); return; }
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => { win.focus(); win.print(); }, 400);
+}
+
+/* ══════════════════════════════════
+   CONFETTI
+══════════════════════════════════ */
+const cc = document.getElementById('confetti-canvas');
+const cx = cc.getContext('2d');
+let particles = [], raf = null;
+
+function launchConfetti() {
+  cc.width = window.innerWidth; cc.height = window.innerHeight;
+  const cols = ['#f5c842','#ff5e5b','#5bcbff','#7bff88','#d17bff','#ffb347','#fff07b'];
+  for (let i=0;i<80;i++) {
+    particles.push({
+      x:Math.random()*cc.width, y:-10-Math.random()*200,
+      w:6+Math.random()*8, h:4+Math.random()*5,
+      color:cols[Math.floor(Math.random()*cols.length)],
+      vx:(Math.random()-.5)*3, vy:2+Math.random()*4,
+      angle:Math.random()*Math.PI*2, spin:(Math.random()-.5)*.25, life:1,
+    });
+  }
+  if (!raf) tick();
+}
+
+function tick() {
+  cx.clearRect(0,0,cc.width,cc.height);
+  particles = particles.filter(p=>p.life>0.01);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.angle+=p.spin; p.vy+=.08;
+    if(p.y>cc.height) p.life=0;
+    cx.save(); cx.globalAlpha=Math.min(p.life,1);
+    cx.translate(p.x,p.y); cx.rotate(p.angle);
+    cx.fillStyle=p.color; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    cx.restore();
+  });
+  if (particles.length>0) raf=requestAnimationFrame(tick);
+  else { raf=null; cx.clearRect(0,0,cc.width,cc.height); }
+}
+
+/* ══════════════════════════════════
+   RESET
+══════════════════════════════════ */
+function resetAll() {
+  members=[]; globalCards=[]; revealedCount=0;
+  renderMemberList(); updateAssignBtn();
+  document.getElementById('cardsSection').style.display='none';
+  document.getElementById('bracketSection').style.display='none';
+  document.getElementById('cardsGrid').innerHTML='';
+  particles=[];
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderMemberList();
+</script>
+</body>
+</html>
